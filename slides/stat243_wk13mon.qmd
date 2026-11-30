@@ -95,16 +95,18 @@ theme_set(theme_get() + theme(text = element_text(size = 20)))
 
 **Later this week:**
 
--   **Wednesday**: Project peer review day.
--   **Friday**: Quiz on Lab 9 and multilevel models in `R`.
+-   **Wednesday**: 
+    - Project peer review day.
+    - Project draft **DUE**. 
+-   **Friday**: 
+    - Lab 9 **DUE**.
+    - Quiz on CART (Labs 7 - 9).
+    - Short lecture on multilevel models in `R`.
+-   **Sunday**:
+    - Project **DUE**.
 
 
-<br>
-
-
-**Next week:** 
-
--   Final project presentations
+**Next week:** Final project presentations.
 
 
 :::
@@ -126,7 +128,6 @@ Today, we will:
 
 :::
 
-# Multilevel Model Framework
 
 ## Violating Regression Assumptions
 
