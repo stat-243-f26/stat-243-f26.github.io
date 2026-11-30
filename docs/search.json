@@ -70,6 +70,118 @@
     "text": "Footnotes\n\n\nThis Code of Conduct is adapted from the Contributor Covenant, version 2.0.↩︎"
   },
   {
+    "objectID": "slides/stat243_wk13fri.html#goals-for-today-and-this-week",
+    "href": "slides/stat243_wk13fri.html#goals-for-today-and-this-week",
+    "title": "Stat 243",
+    "section": "Goals for today (and this week)",
+    "text": "Goals for today (and this week)\n\n\n\nToday:\n\nLinear mixed models in R.\n\n\n\n\nLater this week:\n\nFriday: Quiz on Lab 9 and final exam info.\n\n\nNext week:\n\nFinal project presentations"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#grades-within-schools",
+    "href": "slides/stat243_wk13fri.html#grades-within-schools",
+    "title": "Stat 243",
+    "section": "Grades within Schools",
+    "text": "Grades within Schools\nLet’s simulate data according to a true “random intercepts” model:\n\n50 schools (groups), 10 students per school (observations)\nIntercept varies by school (random intercepts)\nRelationship between hours studied (\\(X\\)) and grade (\\(Y\\)) same across schools\n\n\nThe true data will take the form: \\[\\begin{aligned}\n  Grade_{g[i]} &= (\\beta_0 + \\gamma_g) + \\beta_1 Hours_{g[i]} + \\eta_{g[i]}\\\\\n  \\gamma_g &\\sim N(0, \\sigma_\\gamma^2)\\\\\n  \\eta_{g[i]} &\\sim N(0, \\sigma_\\eta^2)\n\\end{aligned}\\] with \\(\\beta_0=70\\), \\(\\beta_1=1\\)"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#lmer-function-random-intercepts",
+    "href": "slides/stat243_wk13fri.html#lmer-function-random-intercepts",
+    "title": "Stat 243",
+    "section": "lmer function: Random Intercepts",
+    "text": "lmer function: Random Intercepts\nWe will use the lmer function in the lmerTest package to fit MLMs.\n\nlibrary(lmerTest)\nlmer(grade ~ hours + (1|school), data = school_data)\n\nlmer is very similar to lm:\n\nInclude a model formula (e.g., y ~ x) and data.\n(Fixed effect) intercept is automatically included.\n(1|school) adds in random intercepts by school\nhours on its own adds the fixed effect for hours (i.e., not varying by school)"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#lmer-function-random-slopes",
+    "href": "slides/stat243_wk13fri.html#lmer-function-random-slopes",
+    "title": "Stat 243",
+    "section": "lmer function: Random Slopes",
+    "text": "lmer function: Random Slopes\nSuppose I wanted to add random slopes, i.e., slopes varying by school\n\nlibrary(lmerTest)\nlmer(grade ~ hours + (hours|school), data = school_data)\n\n\n(hours | school) adds in random slopes and random intercepts by school\nhours still needs to be included on its own, otherwise there’s no “overall” slope term, \\(\\beta_1\\)"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#examining-lmer-output",
+    "href": "slides/stat243_wk13fri.html#examining-lmer-output",
+    "title": "Stat 243",
+    "section": "Examining lmer output",
+    "text": "Examining lmer output\n\nmodel_ri &lt;- lmer(grade ~ hours + (1|school), data = school_data)\nsummary(model_ri)\n\n\n\n\n\n\nLinear mixed model fit by REML ['lmerMod']\nFormula: grade ~ hours + (1 | school)\n   Data: school_data\n\nREML criterion at convergence: 1756\n\nScaled residuals: \n    Min      1Q  Median      3Q     Max \n-2.4681 -0.6088 -0.0109  0.7218  3.3508 \n\nRandom effects:\n Groups   Name        Variance Std.Dev.\n school   (Intercept) 17.15    4.141   \n Residual              1.18    1.086   \nNumber of obs: 500, groups:  school, 50\n\nFixed effects:\n             Estimate Std. Error t value\n(Intercept) 70.414226   0.594542   118.4\nhours        1.004184   0.009048   111.0\n\nCorrelation of Fixed Effects:\n      (Intr)\nhours -0.152\n\n\n\n\nDisplays estimates of variances parameters of “random effects”, i.e., group-varying components.\n\nCan interpret as “between group variation”\n\nDisplays estimates of “fixed effects”, i.e., overall intercepts/slopes.\n\np-values just like in regular linear regression: Two-sided test of \\[H_0:\\beta_j=0\\text{  vs.  } H_A: \\beta_j\\neq0\\]"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#examining-lmer-output-1",
+    "href": "slides/stat243_wk13fri.html#examining-lmer-output-1",
+    "title": "Stat 243",
+    "section": "Examining lmer output",
+    "text": "Examining lmer output\nWe can examine estimated coefficients by group using the coefficients function\n\ncoefficients(model_ri)$school\n\n         (Intercept)    hours\nSchool1     67.30016 1.004184\nSchool10    68.85067 1.004184\nSchool11    77.60559 1.004184\nSchool12    72.04892 1.004184\nSchool13    66.61849 1.004184\nSchool14    58.78437 1.004184\nSchool15    75.10193 1.004184\nSchool16    69.19779 1.004184\nSchool17    70.51404 1.004184\nSchool18    74.63540 1.004184\nSchool19    74.03204 1.004184\nSchool2     70.84321 1.004184\nSchool20    73.09673 1.004184\nSchool21    74.49047 1.004184\nSchool22    73.47234 1.004184\nSchool23    70.21767 1.004184\nSchool24    60.31592 1.004184\nSchool25    73.01614 1.004184\nSchool26    69.38551 1.004184\nSchool27    69.11214 1.004184\nSchool28    62.80967 1.004184\nSchool29    67.91386 1.004184\nSchool3     66.04300 1.004184\nSchool30    71.79646 1.004184\nSchool31    76.84123 1.004184\nSchool32    69.27826 1.004184\nSchool33    72.14315 1.004184\nSchool34    69.30056 1.004184\nSchool35    62.54541 1.004184\nSchool36    67.61175 1.004184\nSchool37    67.91057 1.004184\nSchool38    69.12766 1.004184\nSchool39    75.38032 1.004184\nSchool4     77.83664 1.004184\nSchool40    73.48288 1.004184\nSchool41    69.11773 1.004184\nSchool42    68.82471 1.004184\nSchool43    73.40323 1.004184\nSchool44    72.82151 1.004184\nSchool45    66.52602 1.004184\nSchool46    66.14462 1.004184\nSchool47    71.96784 1.004184\nSchool48    73.90352 1.004184\nSchool49    69.36818 1.004184\nSchool5     71.53665 1.004184\nSchool50    74.17095 1.004184\nSchool6     66.00371 1.004184\nSchool7     72.12315 1.004184\nSchool8     73.55277 1.004184\nSchool9     72.58575 1.004184"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#inference-with-mlms",
+    "href": "slides/stat243_wk13fri.html#inference-with-mlms",
+    "title": "Stat 243",
+    "section": "Inference with MLMs",
+    "text": "Inference with MLMs\nFor a more succinct view of p-values, we can use summary([MODEL NAME])$coef\n\nsummary(model_ri)$coef\n\n             Estimate  Std. Error  t value\n(Intercept) 70.414226 0.594542055 118.4344\nhours        1.004184 0.009047892 110.9854\n\n\nFor confidence intervals, we use confint()\n\nconfint(model_ri, level = 0.95)\n\n                 2.5 %    97.5 %\n.sig01       3.4049688  5.061517\n.sigma       1.0180571  1.160235\n(Intercept) 69.2389313 71.589558\nhours        0.9864332  1.021936"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#plotting-models",
+    "href": "slides/stat243_wk13fri.html#plotting-models",
+    "title": "Stat 243",
+    "section": "Plotting Models",
+    "text": "Plotting Models\nPlotting is harder! We start with a standard ggplot of our data\n\n\nggplot(school_data, aes(x = hours, y = grade)) + \n  theme_bw(base_size = 15) +\n  geom_point()"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#plotting-models-1",
+    "href": "slides/stat243_wk13fri.html#plotting-models-1",
+    "title": "Stat 243",
+    "section": "Plotting Models",
+    "text": "Plotting Models\nLet’s add color by school:\n\n\nggplot(school_data, aes(x = hours,\n                        y = grade, \n                        color = school)) + \n  theme_bw() +\n  geom_point()"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#plotting-models-2",
+    "href": "slides/stat243_wk13fri.html#plotting-models-2",
+    "title": "Stat 243",
+    "section": "Plotting Models",
+    "text": "Plotting Models\nOof! Let’s remove the legend:\n\n\nggplot(school_data, aes(x = hours,\n                        y = grade, \n                        color = school)) +\n  theme_bw() +\n  geom_point() + theme(legend.position = \"none\")"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#plotting-models-3",
+    "href": "slides/stat243_wk13fri.html#plotting-models-3",
+    "title": "Stat 243",
+    "section": "Plotting Models",
+    "text": "Plotting Models\nWe could add the “overall” regression line using geom_abline()\n\n\ncoefficients &lt;- summary(model_ri)$coef[,\"Estimate\"]\nggplot(school_data, aes(x = hours,\n                        y = grade,\n                        color = school)) + \n  theme_bw() +\n  geom_point() + \n  theme(legend.position = \"none\") +\n  geom_abline(intercept = coefficients[1],\n              slope = coefficients[2])"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#plotting-models-4",
+    "href": "slides/stat243_wk13fri.html#plotting-models-4",
+    "title": "Stat 243",
+    "section": "Plotting Models",
+    "text": "Plotting Models\nOr, school-specific regression lines\n\n\nggplot(school_data, aes(x = hours,\n                        y = grade,\n                        color = school)) +\n  theme_bw() +\n  geom_point() + \n  theme(legend.position = \"none\") +\n  geom_abline(\n    intercept = coefficients(model_ri)$school[, 1],\n    slope = coefficients(model_ri)$school[, 2]\n  )"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#plotting-models-5",
+    "href": "slides/stat243_wk13fri.html#plotting-models-5",
+    "title": "Stat 243",
+    "section": "Plotting Models",
+    "text": "Plotting Models\nChange order of layer functions; make lines semi-transparent (e.g., alpha=0.3)\n\n\nggplot(school_data, aes(x = hours, y = grade, color = school)) + \n  theme_bw() +\n  geom_abline(\n    intercept = coefficients(model_ri)$school[, 1],\n    slope = coefficients(model_ri)$school[, 2],\n    alpha = 0.3\n  ) +\n  geom_point() + \n  theme(legend.position = \"none\")"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#now",
+    "href": "slides/stat243_wk13fri.html#now",
+    "title": "Stat 243",
+    "section": "Now…",
+    "text": "Now…"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#fork",
+    "href": "slides/stat243_wk13fri.html#fork",
+    "title": "Stat 243",
+    "section": "Fork",
+    "text": "Fork\n\n\nIf you weren’t able to make it to class on Wednesday before the break…\nPlease take a few moments to fill out the course evaluations on Moodle.\n\n\n\n\n\n\nOtherwise, take some time to…\n\nMeet with your project group members, or\ncatch up on other work, enjoy the outdoors, relax, etc…"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#next-week",
+    "href": "slides/stat243_wk13fri.html#next-week",
+    "title": "Stat 243",
+    "section": "Next week",
+    "text": "Next week\n\nProject presentations!"
+  },
+  {
     "objectID": "slides/stat243_wk12mon.html#announcements",
     "href": "slides/stat243_wk12mon.html#announcements",
     "title": "Stat 243",
@@ -1733,7 +1845,7 @@
     "href": "index.html",
     "title": "Stat 243",
     "section": "",
-    "text": "Statistical Learning\n\nStat 243 Reed College, Fall 2026\n\n\n\n\n\n\n  Week 1\n  \n  \n\n  \n    \n    Monday, Aug 31\n    \n    \n    Course Introduction\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 2\n    \n    \n    Activity\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 4\n    \n    \n    Lab 1: Intro\n    \n      \n        \n          Lab 1\n        \n      \n        \n          Lab Instructions\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      Join Slack\n    \n      Gradescope course entry code: 68V7B3\n    \n  \n  \n  \n  \n\n  Week 2\n  \n  \n\n  \n    \n    Monday, Sep 7\n    \n    \n    No Class: Holiday\n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 9\n    \n    \n    Assessing Accuracy\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 11\n    \n    \n    Linear Models I\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Wednesday: Read this blog post and Section 2.2 (through 2.2.2, but not beyond) of ISLR.\n    \n      For Friday: ISLR Chapter 3.1\n    \n  \n  \n  \n  \n\n  Week 3\n  \n  \n\n  \n    \n    Monday, Sep 14\n    \n    \n    Linear Models II\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 16\n    \n    \n    Linear Models III\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 18\n    \n    \n    Lab 2: Linear Models IV (and Quiz I)\n    \n      \n        \n          Slides\n        \n      \n        \n          Lab 2\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: none\n    \n      For Wednesday: Read ISLR Chapters 3.2 and 3.3\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 4\n  \n  \n\n  \n    \n    Monday, Sep 21\n    \n    \n    Linear Models V\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 23\n    \n    \n    Cross Validation\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 25\n    \n    \n    Lab 3: Linear models and cross validation (and Quiz 2)\n    \n      \n        \n          Lab 3\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: none\n    \n      For Wednesday: ISLR Chapter 5.1\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 5\n  \n  \n\n  \n    \n    Monday, Sep 28\n    \n    \n    The Bootstrap\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 30\n    \n    \n    Feature selection and model comparison\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 2\n    \n    \n    Lab 4: Regression Competition (and Quiz 3)\n    \n      \n        \n          Lab 4\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: ISLR Chapter 5.2\n    \n      For Wednesday: ISLR Chapter 6.1\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 6\n  \n  \n\n  \n    \n    Monday, Oct 5\n    \n    \n    Penalized Regression: ridge\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Oct 7\n    \n    \n    Penalized Regression: LASSO\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 9\n    \n    \n    Lab 5: Penalized Regression (and Quiz 4)\n    \n      \n        \n          Lab 5\n        \n      \n        \n          Project Groups\n        \n      \n        \n          Project Description and Timeline\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: ISLR Chapter 6.2.1\n    \n      For Wednesday: ISLR Chapter 6.2.2\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 7\n  \n  \n\n  \n    \n    Monday, Oct 12\n    \n    \n    Regression Competition\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Oct 14\n    \n    \n    kNN (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 16\n    \n    \n    Quiz 5\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: none\n    \n      For Wednesday: ISLR 2.2.3\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week Fall Break\n  \n  \n\n  \n    \n    Saturday, Oct 17 - Sunday, Oct 25\n    \n    \n    No Class\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\n  Week 8\n  \n  \n\n  \n    \n    Monday, Oct 26\n    \n    \n    Logistic Regression I (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Oct 28\n    \n    \n    Logistic Regression II\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 30\n    \n    \n    Lab 6: kNN and Logistic Regression\n    \n      \n        \n          Lab 6\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: ISLR Chapter 4.1, 4.2, 4.3\n    \n      For Wednesday: Review ISLR Chapters 4.1, 4.2, 4.3\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 9\n  \n  \n\n  \n    \n    Monday, Nov 2\n    \n    \n    Trees I (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 4\n    \n    \n    Trees II (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Nov 6\n    \n    \n    Lab 7: Trees (Grayson out, Lenny sub)\n    \n      \n        \n          Lab 7\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      ISLR Chapter 8.1\n    \n  \n  \n  \n  \n\n  Week 10\n  \n  \n\n  \n    \n    Monday, Nov 9\n    \n    \n    Trees III (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 11\n    \n    \n    Trees IV (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Nov 13\n    \n    \n    Lab 8: CART, Bagging, and Random Forests (Grayson out, Lenny sub)\n    \n      \n        \n          Lab 8\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      ISLR Chapter 8.2\n    \n  \n  \n  \n  \n\n  Week 11\n  \n  \n\n  \n    \n    Monday, Nov 16\n    \n    \n    Trees V\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 18\n    \n    \n    Project Work Day\n    \n    \n    \n    \n  \n    \n    Friday, Nov 20\n    \n    \n    Logistic Regression III\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      Monday: Review ISLR 8.2.3\n    \n  \n  \n  \n  \n\n  Week 12\n  \n  \n\n  \n    \n    Sunday, Nov 22\n    \n    \n    Lab 9: (More) Regression and Classification Trees\n    \n      \n        \n          Lab 9\n        \n      \n    \n    \n    \n    \n  \n    \n    Monday, Nov 23\n    \n    \n    Generalized Linear Models: An introduction\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 25\n    \n    \n    Generalized Linear Models II: Poisson Regression\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Nov 27\n    \n    \n    No class: Holiday\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\n  Week 13\n  \n  \n\n  \n    \n    Monday, Nov 30\n    \n    \n    Linear Mixed Models I\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Dec 2\n    \n    \n    Linear Mixed Models II\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Dec 4\n    \n    \n    Project Work / Final Exam Review Day\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\n  Week 14\n  \n  \n\n  \n    \n    Monday, Dec 7\n    \n    \n    Final Project Presentations\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Dec 9\n    \n    \n    Final Project Presentations\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\nNo matching items"
+    "text": "Statistical Learning\n\nStat 243 Reed College, Fall 2026\n\n\n\n\n\n\n  Week 1\n  \n  \n\n  \n    \n    Monday, Aug 31\n    \n    \n    Course Introduction\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 2\n    \n    \n    Activity\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 4\n    \n    \n    Lab 1: Intro\n    \n      \n        \n          Lab 1\n        \n      \n        \n          Lab Instructions\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      Join Slack\n    \n      Gradescope course entry code: 68V7B3\n    \n  \n  \n  \n  \n\n  Week 2\n  \n  \n\n  \n    \n    Monday, Sep 7\n    \n    \n    No Class: Holiday\n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 9\n    \n    \n    Assessing Accuracy\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 11\n    \n    \n    Linear Models I\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Wednesday: Read this blog post and Section 2.2 (through 2.2.2, but not beyond) of ISLR.\n    \n      For Friday: ISLR Chapter 3.1\n    \n  \n  \n  \n  \n\n  Week 3\n  \n  \n\n  \n    \n    Monday, Sep 14\n    \n    \n    Linear Models II\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 16\n    \n    \n    Linear Models III\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 18\n    \n    \n    Lab 2: Linear Models IV (and Quiz I)\n    \n      \n        \n          Slides\n        \n      \n        \n          Lab 2\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: none\n    \n      For Wednesday: Read ISLR Chapters 3.2 and 3.3\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 4\n  \n  \n\n  \n    \n    Monday, Sep 21\n    \n    \n    Linear Models V\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 23\n    \n    \n    Cross Validation\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Sep 25\n    \n    \n    Lab 3: Linear models and cross validation (and Quiz 2)\n    \n      \n        \n          Lab 3\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: none\n    \n      For Wednesday: ISLR Chapter 5.1\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 5\n  \n  \n\n  \n    \n    Monday, Sep 28\n    \n    \n    The Bootstrap\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Sep 30\n    \n    \n    Feature selection and model comparison\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 2\n    \n    \n    Lab 4: Regression Competition (and Quiz 3)\n    \n      \n        \n          Lab 4\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: ISLR Chapter 5.2\n    \n      For Wednesday: ISLR Chapter 6.1\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 6\n  \n  \n\n  \n    \n    Monday, Oct 5\n    \n    \n    Penalized Regression: ridge\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Oct 7\n    \n    \n    Penalized Regression: LASSO\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 9\n    \n    \n    Lab 5: Penalized Regression (and Quiz 4)\n    \n      \n        \n          Lab 5\n        \n      \n        \n          Project Groups\n        \n      \n        \n          Project Description and Timeline\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: ISLR Chapter 6.2.1\n    \n      For Wednesday: ISLR Chapter 6.2.2\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 7\n  \n  \n\n  \n    \n    Monday, Oct 12\n    \n    \n    Regression Competition\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Oct 14\n    \n    \n    kNN (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 16\n    \n    \n    Quiz 5\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: none\n    \n      For Wednesday: ISLR 2.2.3\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week Fall Break\n  \n  \n\n  \n    \n    Saturday, Oct 17 - Sunday, Oct 25\n    \n    \n    No Class\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\n  Week 8\n  \n  \n\n  \n    \n    Monday, Oct 26\n    \n    \n    Logistic Regression I (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Oct 28\n    \n    \n    Logistic Regression II\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Oct 30\n    \n    \n    Lab 6: kNN and Logistic Regression\n    \n      \n        \n          Lab 6\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      For Monday: ISLR Chapter 4.1, 4.2, 4.3\n    \n      For Wednesday: Review ISLR Chapters 4.1, 4.2, 4.3\n    \n      For Friday: none\n    \n  \n  \n  \n  \n\n  Week 9\n  \n  \n\n  \n    \n    Monday, Nov 2\n    \n    \n    Trees I (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 4\n    \n    \n    Trees II (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Nov 6\n    \n    \n    Lab 7: Trees (Grayson out, Lenny sub)\n    \n      \n        \n          Lab 7\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      ISLR Chapter 8.1\n    \n  \n  \n  \n  \n\n  Week 10\n  \n  \n\n  \n    \n    Monday, Nov 9\n    \n    \n    Trees III (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 11\n    \n    \n    Trees IV (Grayson out, Lenny sub)\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Nov 13\n    \n    \n    Lab 8: CART, Bagging, and Random Forests (Grayson out, Lenny sub)\n    \n      \n        \n          Lab 8\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      ISLR Chapter 8.2\n    \n  \n  \n  \n  \n\n  Week 11\n  \n  \n\n  \n    \n    Monday, Nov 16\n    \n    \n    Trees V\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 18\n    \n    \n    Project Work Day\n    \n    \n    \n    \n  \n    \n    Friday, Nov 20\n    \n    \n    Logistic Regression III\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    \n      Monday: Review ISLR 8.2.3\n    \n  \n  \n  \n  \n\n  Week 12\n  \n  \n\n  \n    \n    Sunday, Nov 22\n    \n    \n    Lab 9: (More) Regression and Classification Trees\n    \n      \n        \n          Lab 9\n        \n      \n    \n    \n    \n    \n  \n    \n    Monday, Nov 23\n    \n    \n    Generalized Linear Models: An introduction\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Nov 25\n    \n    \n    Generalized Linear Models II: Poisson Regression\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Friday, Nov 27\n    \n    \n    No class: Holiday\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\n  Week 13\n  \n  \n\n  \n    \n    Monday, Nov 30\n    \n    \n    Multilevel Models\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Dec 2\n    \n    \n    Peer review day\n    \n    \n    \n    \n  \n    \n    Friday, Dec 4\n    \n    \n    Quiz on Lab 9, and short lecture on multilevel models in R\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\n  Week 14\n  \n  \n\n  \n    \n    Monday, Dec 7\n    \n    \n    Final Project Presentations\n    \n      \n        \n          Slides\n        \n      \n    \n    \n    \n    \n  \n    \n    Wednesday, Dec 9\n    \n    \n    Final Project Presentations\n    \n    \n    \n    \n  \n  \n  \n  \n  Readings\n  \n  \n    None this week\n  \n  \n  \n  \n\nNo matching items"
   },
   {
     "objectID": "labs/lab01_setup.html#introduction",
@@ -3512,5 +3624,131 @@
     "title": "Stat 243",
     "section": "Comparing Poisson and quasi-Poisson",
     "text": "Comparing Poisson and quasi-Poisson\n\n\n\nmod_quasipois &lt;- glm(total ~ poly(age, degree = 2), \n                     family = quasipoisson(link = \"log\"), \n                     data = household)\nbroom::tidy(mod_quasipois)\n\n# A tibble: 3 × 5\n  term                   estimate std.error statistic  p.value\n  &lt;chr&gt;                     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;\n1 (Intercept)                1.29    0.0164     78.6  0       \n2 poly(age, degree = 2)1    -3.36    0.698      -4.80 1.70e- 6\n3 poly(age, degree = 2)2    -6.83    0.738      -9.25 7.27e-20\n\n\n\n\nmod_pois &lt;- glm(total ~ poly(age, degree = 2), \n                family = poisson(link = \"log\"), \n                data = household)\nbroom::tidy(mod_pois)\n\n# A tibble: 3 × 5\n  term                   estimate std.error statistic  p.value\n  &lt;chr&gt;                     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;\n1 (Intercept)                1.29    0.0137     93.9  0       \n2 poly(age, degree = 2)1    -3.36    0.584      -5.74 9.37e- 9\n3 poly(age, degree = 2)2    -6.83    0.618     -11.1  2.01e-28"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#goals-for-today-and-this-week",
+    "href": "slides/stat243_wk13mon.html#goals-for-today-and-this-week",
+    "title": "Stat 243",
+    "section": "Goals for today (and this week)",
+    "text": "Goals for today (and this week)\n\n\n\nToday:\n\nIntroduce linear mixed models (aka “multilevel models” or “MLMs”)\n\n\n\n\n\n\n\n\nNot that kind of MLM…\n\n\n\n\n\nLater this week:\n\nWednesday: Project peer review day.\nFriday: Quiz on Lab 9 and multilevel models in R.\n\n\nNext week:\n\nFinal project presentations"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#mlms",
+    "href": "slides/stat243_wk13mon.html#mlms",
+    "title": "Stat 243",
+    "section": "MLMs",
+    "text": "MLMs\nToday, we will:\n\nIntroduce Multilevel Models (MLMs) as a method of accounting for “clustering” in data\nDiscuss two kinds of MLMs: Random Intercepts and Random Slopes"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#violating-regression-assumptions",
+    "href": "slides/stat243_wk13mon.html#violating-regression-assumptions",
+    "title": "Stat 243",
+    "section": "Violating Regression Assumptions",
+    "text": "Violating Regression Assumptions\nRecall the standard linear regression model, \\[Y_i = \\beta_0 + \\beta_1X_{1i} + \\dots, \\beta_2X_{2i} + \\epsilon_i, \\quad \\quad \\epsilon_{i}\\overset{\\text{iid}}{\\sim} N(0,\\sigma^2)\\] which imposes the LINE conditions on data.\n\nWe know how to address many of the LINE conditions:\n\nIf Normality, Equal Variance aren’t satisfied, we can bootstrap for inference.\nIf Linearity isn’t satisfied, we can add nonlinear terms to our model (e.g. \\(X^2\\), \\(\\log(Y)\\), etc.)\n\n\n\nBut we don’t (yet) have a way to address violations of Independence!\n\nWe’ll propose a model to address one kind of non-independence: Clustered Data\n(There are others, e.g., time series data)"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#clustered-data",
+    "href": "slides/stat243_wk13mon.html#clustered-data",
+    "title": "Stat 243",
+    "section": "“Clustered” Data",
+    "text": "“Clustered” Data\nAlso known as “grouped”, “hierarchical”, or “multilevel” data\n\n\n\ne.g., students nested in schools\n\n\n\n\n\nSchool\nStudent\nGrade\n\n\n\n\nSchool A\nMateo\n92%\n\n\nSchool A\nLeslie\n96%\n\n\nSchool B\nBob\n84%\n\n\nSchool B\nFrida\n99%\n\n\nSchool B\nJenny\n81%\n\n\n\n\n\n\ne.g., country-year “panel” data (World Bank Group, 2022)\n\n\n\n\n\nCountry\nYear\nPopulation\n\n\n\n\nUSA\n2018\n326.8 mil\n\n\nUSA\n2019\n328.3 mil\n\n\nUSA\n2020\n329.5 mil\n\n\nCameroon\n2018\n25.2 mil\n\n\nCameroon\n2019\n25.9 mil\n\n\nCameroon\n2020\n26.5 mil"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#clustered-data-1",
+    "href": "slides/stat243_wk13mon.html#clustered-data-1",
+    "title": "Stat 243",
+    "section": "“Clustered” data",
+    "text": "“Clustered” data\n\n\n\n\n\n\nSchool\nStudent\nGrade\nHours Studied\n\n\n\n\nA\nMateo\n92%\n5\n\n\nA\nLeslie\n96%\n6\n\n\nB\nBob\n84%\n8\n\n\nB\nFrida\n99%\n11\n\n\nB\nJenny\n81%\n7\n\n\n\n\nLet’s say we want to model Grade using Hours Studied: \\[\n  \\mathrm{Grade} = \\beta_0 + \\beta_1 \\mathrm{Hours} + \\epsilon\n\\]\n\nQ: What’s the problem with students being clustered in schools?\n\n\n\n\nSchools may have different grading policies, norms, etc.\n\ne.g., “A” is the average grade at School A, but “B” is the average grade at School B.\n\n\n\n\n\nStudents at a school may have similar backgrounds, experiences, etc.\n\ne.g., Mateo and Leslie are best friends and always work together. Their grades are correlated!\n\n\n\n\n\\(\\implies\\) Students from same school likely have more similar grades than with students at other schools!"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#potential-implications-of-clustering",
+    "href": "slides/stat243_wk13mon.html#potential-implications-of-clustering",
+    "title": "Stat 243",
+    "section": "Potential Implications of Clustering",
+    "text": "Potential Implications of Clustering\n\\[\n  \\text{SLR Model: } \\quad \\quad \\quad \\mathrm{Grade} = \\beta_0 + \\beta_1 \\mathrm{Hours} + \\epsilon\n\\]\n\n\n\nMaybe we should have different intercepts for each school (or different slopes on Hours?) \\[\n  \\mathrm{Grade} = \\beta_{0, g} + \\beta_1 \\mathrm{Hours} + \\epsilon\n\\] where \\(\\beta_{0, g}\\) is the intercept for school \\(g\\)\n\n\n\nWe can do this by adding School as a predictor, i.e.,\n\n\\[\n  \\mathrm{Grade} = \\beta_0 + \\beta_1(\\mathrm{School B}) + \\beta_2 \\mathrm{Hours} + \\epsilon\n\\]\n\nThis is called Fixed Effects\n\n\n\n\n\n\nErrors \\(\\epsilon\\) are not independent!\n\n\n\n\nAdding School as a predictor doesn’t fix this!"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#multilevel-models",
+    "href": "slides/stat243_wk13mon.html#multilevel-models",
+    "title": "Stat 243",
+    "section": "Multilevel Models",
+    "text": "Multilevel Models\nMultilevel Models (MLMs) are an extension of the linear model that gets at these two issues by:\n\nModeling different intercepts/slopes in each group (e.g., school)\nModeling within-group (e.g., within-school) dependency\n\n\nThese models have many names:\n\nmultilevel models\nhierarchical models\nmixed-effect models\nrandom effects models"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#multilevel-models-1",
+    "href": "slides/stat243_wk13mon.html#multilevel-models-1",
+    "title": "Stat 243",
+    "section": "Multilevel Models",
+    "text": "Multilevel Models\nUsing previous example, the most common MLM assumes \\[\n  \\mathrm{Grade} = \\beta_0 + \\beta_1 \\mathrm{Hours} + \\underbrace{\\gamma_g + \\eta}_{\\text{Error, }\\epsilon}\n\\] where:\n\n\\(\\gamma_g\\) (“gamma”) is a random school-varying term, often assumed that \\(\\gamma_g \\sim N(0, \\sigma_\\gamma^2)\\)\n\\(\\eta\\) (“eta”) is the student-level irreducible error term, often assumed \\(\\eta \\sim N(0, \\sigma_\\eta^2)\\)\n\n\n\nThus, we can write \\[\\begin{aligned}\n\\mathrm{Grade} &= \\big(\\beta_0 + \\gamma_g\\big) + \\beta_1 \\mathrm{Hours} + \\eta\\\\\n\\gamma_g &\\sim N(0,\\sigma_\\gamma^2)\\\\\n\\eta &\\sim N(0,\\sigma_\\eta^2)\n\\end{aligned}\\]\n\n\nDifferent Intercepts: The intercept specific to School \\(g\\) is \\(\\beta_0 + \\gamma_g\\)\nWithin-group Dependence: Errors \\(\\epsilon=\\gamma_g+\\eta\\) from same school depend on each other because they share \\(\\gamma_g\\)"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#grouped-data-notation",
+    "href": "slides/stat243_wk13mon.html#grouped-data-notation",
+    "title": "Stat 243",
+    "section": "Grouped Data Notation",
+    "text": "Grouped Data Notation\nLet \\(g\\) index the group (e.g., school)\n\nLet there be \\(G\\) groups (\\(g=1, \\dots, G\\))\n\n\nLet \\(g[i]\\) denote observation (e.g., student) \\(i\\) in group (e.g., school) \\(g\\).\n\ne.g., \\(\\mathrm{Hours}_{5[3]}\\) the number of hours studied by the \\(3\\)rd student in school \\(5\\).\n\n\n\nThis changes our notation:\n\n\nResponse value \\(y_i \\rightarrow y_{g[i]}\\) \\(\\quad \\quad \\quad\\) (grade of student \\(i\\) at school \\(g\\))\nWith one predictor: \\(x_i \\rightarrow x_{g[i]}\\) \\(\\quad \\ \\ \\ \\) (hours studied by student \\(i\\) at school \\(g\\))\n\\(k\\)th Predictor value: \\(x_{ki} \\rightarrow x_{k, g[i]}\\) \\(\\quad\\) (variable \\(k\\) for student \\(i\\) at school \\(g\\))"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#random-intercept-model",
+    "href": "slides/stat243_wk13mon.html#random-intercept-model",
+    "title": "Stat 243",
+    "section": "Random Intercept Model",
+    "text": "Random Intercept Model\nSuppose we want to model Grades (\\(Y\\)) using Hours studied (\\(X\\))\n\nMost common MLM is the Random Intercepts (RI) model: \\[\\begin{aligned}\n  y_{g[i]} &= \\beta_0 + \\beta_1 x_{g[i]} + \\underbrace{(\\gamma_g + \\eta_{g[i]})}_{= \\ \\epsilon_{g[i]}}\\\\\n  \\gamma_g &\\sim N(0, \\sigma_\\gamma^2)\\\\\n  \\eta_{g[i]} &\\sim N(0, \\sigma_\\eta^2)\n\\end{aligned}\\]\n\n\nOur parameters are:\n\n\n\\(\\beta_0\\): the overall intercept for the model\n\\(\\gamma_g\\): the group-specific deviations from the overall intercept in \\(\\beta_0\\)\n\\(\\beta_1\\): the slope on \\(X\\)\n\\(\\sigma_\\gamma^2\\) and \\(\\sigma_\\eta^2\\): variance terms"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#visualizing-random-intercept-model",
+    "href": "slides/stat243_wk13mon.html#visualizing-random-intercept-model",
+    "title": "Stat 243",
+    "section": "Visualizing Random Intercept Model",
+    "text": "Visualizing Random Intercept Model\n\n\n\n\n\n\n\n\n\nAppears similar to previous “fixed effects” models…but now we’re accounting for dependence!"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#random-slopes-model",
+    "href": "slides/stat243_wk13mon.html#random-slopes-model",
+    "title": "Stat 243",
+    "section": "Random Slopes Model",
+    "text": "Random Slopes Model\n\nAnother common MLM is the Random Slopes (RS) model: \\[\\begin{aligned}\n  y_{g[i]} &= \\beta_0 + \\gamma^{(0)}_g + (\\beta_1+\\gamma^{(1)}_g) x_{g[i]} + \\eta_{g[i]}\\\\\n  \\gamma^{(0)}_g &\\sim N(0, \\sigma_{0\\gamma}^2)\\\\\n  \\gamma^{(1)}_g &\\sim N(0, \\sigma_{1\\gamma}^2)\\\\\n  \\eta_{g[i]} &\\sim N(0, \\sigma_\\eta^2)\n\\end{aligned}\\]\n\n\n\\(\\beta_0\\): the overall intercept\n\\(\\gamma^{(0)}_g\\): the group-specific deviations from the overall intercept in \\(\\beta_0\\)\n\\(\\beta_1\\): the overall slope on \\(X\\)\n\\(\\gamma^{(1)}_g\\): the group-specific deviations from the overall slope in \\(\\beta_1\\)\n\\(\\sigma_{0\\gamma}^2\\), \\(\\sigma_{1\\gamma}^2\\), and \\(\\sigma_\\eta^2\\): variance terms"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#visualizing-random-slopes-model",
+    "href": "slides/stat243_wk13mon.html#visualizing-random-slopes-model",
+    "title": "Stat 243",
+    "section": "Visualizing Random Slopes Model",
+    "text": "Visualizing Random Slopes Model\n\n\n\n\n\n\n\n\n\nAppears similar to previous “interaction” (fixed effects) models…but now we’re accounting for dependence!"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#benefits-of-multilevel-models",
+    "href": "slides/stat243_wk13mon.html#benefits-of-multilevel-models",
+    "title": "Stat 243",
+    "section": "Benefits of Multilevel Models",
+    "text": "Benefits of Multilevel Models\n\nExplicitly account for dependence among correlated observations\n\n\nVary intercepts by group (“random intercepts”)\nVary intercepts and slopes by group (“random slopes”)\n\n\n\nSimilar looking models to linear regression with categorical variables\n\n\nCan make similar kinds of interpretations\n\n\n\n\nUnder the hood, error estimates are more accurate \\(\\implies\\) accurate inferences!\n\n\nIf we don’t account for correlation, confidence intervals, p-values would be wrong!\nWe can rely on inferences provided by R"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#activity",
+    "href": "slides/stat243_wk13mon.html#activity",
+    "title": "Stat 243",
+    "section": "Activity",
+    "text": "Activity\nConsider the Random Intercepts Model: \\[\\begin{aligned}\n  \\text{Grade}_{g[i]} &= \\beta_0 + \\beta_1 \\text{Hours}_{g[i]} +  \\gamma_g + \\eta_{g[i]}\\\\\n  \\gamma_g &\\sim N(0, \\sigma_\\gamma^2)\\\\\n  \\eta_{g[i]} &\\sim N(0, \\sigma_\\eta^2)\n\\end{aligned}\\]\n\nWhat does \\(\\beta_0\\) represent? \\(\\beta_1\\)? Interpret each in a sentence, in context.\nSuppose I told you \\(\\beta_0=70\\), \\(\\beta_1=1\\), and \\(\\gamma_A = 10\\). Make a prediction of the grade for a student at School A who studied \\(X=15\\) hours.\nSuppose you wanted to make a prediction for a student at a new school that’s not in your dataset (i.e., school Z), who studied \\(X=15\\) hours. What would you do?\nCould you ever accurately model grades across schools using “fixed effects”? Compare and contrast “fixed effects” and “random intercepts”."
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#activity-key",
+    "href": "slides/stat243_wk13mon.html#activity-key",
+    "title": "Stat 243",
+    "section": "Activity (Key)",
+    "text": "Activity (Key)\n\nWhat does \\(\\beta_0\\) represent? \\(\\beta_1\\)? Interpret each in a sentence, in context.\n\n\\(\\beta_0\\) is the expected grade for a student who studies 0 hours, on average. For every one additional hour of studying, we expect grade to increase by \\(\\beta_1\\), on average.\n\nSuppose I told you \\(\\beta_0=70\\), \\(\\beta_1=1\\), and \\(\\gamma_A = 10\\). Make a prediction of the grade for a student at School A who studied \\(X=15\\) hours.\n\n\\[\\beta_0 + \\beta_1(15)+\\gamma_A = 70 + 1(15)+10 = 95\\]"
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#activity-key-1",
+    "href": "slides/stat243_wk13mon.html#activity-key-1",
+    "title": "Stat 243",
+    "section": "Activity (Key)",
+    "text": "Activity (Key)\n\nSuppose you wanted to make a prediction for a student at a new school that’s not in your dataset (i.e., school Z), who studied \\(X=15\\) hours. What would you do?\n\nI don’t know \\(\\gamma_Z\\), so I’ll just assume it’s an “average” school, i.e., \\(\\gamma_Z\\approx0\\). Thus, \\[\\beta_0 + \\beta_1(15)+\\gamma_Z = 70 + 1(15)+0 = 85\\]\n\nCould you ever accurately model grades across schools using “fixed effects”? Compare and contrast “fixed effects” and “random intercepts”.\n\nFixed effects could be accurate only if students within schools were independent. That’s unrealistic, since students are social beings who know/work with each other!\nFixed effects and random effects both can model differences across group. But only random effects allows for correlation within groups."
+  },
+  {
+    "objectID": "slides/stat243_wk13mon.html#later-this-week",
+    "href": "slides/stat243_wk13mon.html#later-this-week",
+    "title": "Stat 243",
+    "section": "Later this week…",
+    "text": "Later this week…\n\nProject peer review day on Weds\nImplement Multilevel Models in R on Fri"
   }
 ]

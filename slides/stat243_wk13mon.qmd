@@ -1,0 +1,623 @@
+---
+pagetitle: "Multilevel Models"
+editor: source
+format:
+  revealjs:
+    html-math-method: mathjax
+    chalkboard: true
+    incremental: true
+    theme: [default, custom.scss]
+    height: 900
+    width: 1600
+    slide-number: c
+    auto-stretch: false
+    callout-appearance: simple
+    pdf-max-pages-per-slide: 2
+    menu:
+      side: right
+      numbers: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+#| warning: false
+#| message: false
+
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.retina = 3, fig.align = 'center')
+library(knitr)
+library(tidyverse)
+library(palmerpenguins)
+library(cowplot)
+library(moderndive)
+library(ggthemes)
+library(ISLR)
+library(rsample)
+library(ggforce)
+library(lme4)
+theme_set(theme_get() + theme(text = element_text(size = 20))) 
+```
+
+::::: columns
+::: {.column .center width="55%"}
+![](img/tidymodels.png){width="90%"}
+:::
+
+::: {.column .center width="45%"}
+<br>
+
+[Multilevel Models]{.custom-title}
+
+<br> <br> <br> <br> <br>
+
+[Grayson White]{.custom-subtitle}
+
+[Stat 243 <br> Fall 2026, Week 13]{.custom-subtitle}
+:::
+:::::
+
+------------------------------------------------------------------------
+
+
+## Goals for today (and this week)
+
+:::: {.columns}
+
+::: {.column width='50%'}
+
+::: {.nonincremental .fragment}
+
+**Today:**
+
+-   Introduce linear mixed models (aka "multilevel models" or "MLMs")
+
+
+![](img/pyramid-scheme-chart.jpg){fig-align='center' .fragment}
+
+::: {.fragment}
+
+- Not that kind of MLM...
+
+:::
+
+:::
+
+:::
+
+::: {.column width='50%'}
+
+::: {.nonincremental .fragment}
+
+
+**Later this week:**
+
+-   **Wednesday**: Project peer review day.
+-   **Friday**: Quiz on Lab 9 and multilevel models in `R`.
+
+
+<br>
+
+
+**Next week:** 
+
+-   Final project presentations
+
+
+:::
+
+:::
+
+::::
+
+
+## MLMs
+
+::: {.nonincremental}
+
+Today, we will:
+
+- Introduce **Multilevel Models** (MLMs) as a method of accounting for "clustering" in data
+
+- Discuss two kinds of MLMs: **Random Intercepts** and **Random Slopes**
+
+:::
+
+# Multilevel Model Framework
+
+## Violating Regression Assumptions
+
+Recall the standard linear regression model,
+$$Y_i = \beta_0 + \beta_1X_{1i} + \dots, \beta_2X_{2i} + \epsilon_i, \quad \quad \epsilon_{i}\overset{\text{iid}}{\sim} N(0,\sigma^2)$$
+which imposes the **LINE** conditions on data.
+
+::: {.fragment .nonincremental}
+
+We know how to address many of the LINE conditions:
+
+  - If **Normality, Equal Variance** aren't satisfied, we can **bootstrap for inference**.
+
+  - If **Linearity** isn't satisfied, we can **add nonlinear terms** to our model (e.g. $X^2$, $\log(Y)$, etc.)
+
+:::
+
+::: {.fragment .nonincremental}
+
+But we don't (yet) have a way to address violations of **Independence**!
+
+  - We'll propose a model to address one kind of non-independence: **Clustered Data**
+
+  - (There are others, e.g., time series data)
+
+:::
+
+## "Clustered" Data
+
+Also known as **"grouped", "hierarchical",** or **"multilevel"** data
+
+:::: {.columns}
+
+:::: {.fragment .nonincremental .column}
+
+  - e.g., students nested in schools
+
+::: {.smaller .center}
+
+| School   | Student | Grade |
+|----------|---------|-------|
+| School A | Mateo   | 92%   |
+| School A | Leslie  | 96%   |
+| School B | Bob     | 84%   |
+| School B | Frida   | 99%   |
+| School B | Jenny   | 81%   |
+
+:::
+
+::::
+
+:::: {.fragment .nonincremental .column}
+
+  - e.g., country-year "panel" data (World Bank Group, 2022)
+
+::: {.smaller .center}
+
+| Country  | Year | Population |
+|----------|------|------------|
+| USA      | 2018 | 326.8 mil  |
+| USA      | 2019 | 328.3 mil  |
+| USA      | 2020 | 329.5 mil  |
+| Cameroon | 2018 | 25.2 mil   |
+| Cameroon | 2019 | 25.9 mil   |
+| Cameroon | 2020 | 26.5 mil   |
+
+:::
+
+::::
+
+::::
+
+## "Clustered" data
+
+:::: {.columns}
+
+::: {.column}
+
+::: {.smaller .center}
+
+| School   | Student | Grade | Hours Studied |
+|----------|---------|-------|---------------------------|
+|  A | Mateo   | 92%   | 5                         |
+|  A | Leslie  | 96%   | 6                         |
+|  B | Bob     | 84%   | 8                         |
+|  B | Frida   | 99%   | 11                        |
+|  B | Jenny   | 81%   | 7                         |
+
+:::
+
+Let's say we want to model **Grade** using **Hours Studied**:
+$$
+  \mathrm{Grade} = \beta_0 + \beta_1 \mathrm{Hours} + \epsilon
+$$
+
+::: {.fragment}
+
+**Q:** What's the problem with students being clustered in schools?
+
+:::
+
+:::
+
+::: {.column}
+
+::: {.fragment .nonincremental}
+
+  - Schools may have different grading policies, norms, etc.
+
+      - e.g., "A" is the average grade at School A, but "B" is the average grade at School B.
+
+:::
+
+::: {.fragment .nonincremental}
+
+  - Students at a school may have similar backgrounds, experiences, etc.
+
+      - e.g., Mateo and Leslie are best friends and always work together. Their grades are correlated!
+
+:::
+
+::: {.fragment}
+
+$\implies$ Students from **same** school likely have more similar grades than with students at **other** schools!
+
+:::
+
+:::
+
+::::
+
+## Potential Implications of Clustering
+
+$$
+  \text{SLR Model: } \quad \quad \quad \mathrm{Grade} = \beta_0 + \beta_1 \mathrm{Hours} + \epsilon
+$$
+
+
+:::: {.columns}
+
+
+::: {.column}
+
+1) Maybe we should have different intercepts for each school (or different *slopes* on Hours?)
+$$
+  \mathrm{Grade} = \beta_{0, g} + \beta_1 \mathrm{Hours} + \epsilon
+$$
+  where **$\beta_{0, g}$ is the intercept for school $g$**
+
+::: {.fragment .nonincremental}
+
+  - We can do this by adding `School` as a predictor, i.e.,
+
+$$
+  \mathrm{Grade} = \beta_0 + \beta_1(\mathrm{School B}) + \beta_2 \mathrm{Hours} + \epsilon
+$$
+
+  - This is called **Fixed Effects**
+
+:::
+
+:::
+
+::: {.column}
+
+<br>
+
+::: {.fragment}
+
+2) Errors $\epsilon$ are not independent!
+
+:::
+
+::: {.fragment .nonincremental}
+
+  - Adding `School` as a predictor doesn't fix this!
+
+:::
+
+:::
+
+::::
+
+## Multilevel Models
+
+Multilevel Models (MLMs) are an extension of the linear model that gets at these two issues by:
+
+::: {.nonincremental}
+
+  1) Modeling different intercepts/slopes in each group (e.g., school)
+
+  2) Modeling within-group (e.g., within-school) dependency
+
+:::
+
+::: {.fragment .nonincremental}
+
+These models have many names:
+
+  - multilevel models
+
+  - hierarchical models
+
+  - mixed-effect models
+
+  - random effects models
+
+:::
+
+## Multilevel Models
+
+Using previous example, the *most common* MLM assumes
+$$
+  \mathrm{Grade} = \beta_0 + \beta_1 \mathrm{Hours} + \underbrace{\gamma_g + \eta}_{\text{Error, }\epsilon}
+$$
+where:
+
+::: {.nonincremental}
+
+  1) $\gamma_g$ ("gamma") is a **random school-varying** term, often assumed that $\gamma_g \sim N(0, \sigma_\gamma^2)$
+
+  2) $\eta$ ("eta") is the **student-level** irreducible error term, often assumed $\eta \sim N(0, \sigma_\eta^2)$
+
+:::
+
+::: {.fragment .nonincremental .columns}
+
+
+::: {.column}
+
+Thus, we can write
+$$\begin{aligned}
+\mathrm{Grade} &= \big(\beta_0 + \gamma_g\big) + \beta_1 \mathrm{Hours} + \eta\\
+\gamma_g &\sim N(0,\sigma_\gamma^2)\\
+\eta &\sim N(0,\sigma_\eta^2)
+\end{aligned}$$
+
+:::
+
+::: {.column}
+
+  1) **Different Intercepts:** The intercept specific to School $g$ is $\beta_0 + \gamma_g$
+
+  2) **Within-group Dependence:** Errors $\epsilon=\gamma_g+\eta$ from same school depend on each other because they share $\gamma_g$
+  
+:::
+
+:::
+
+## Grouped Data Notation
+
+Let **$g$** index the group (e.g., school)
+
+::: {.nonincremental}
+
+  - Let there be $G$ groups ($g=1, \dots, G$)
+
+:::
+
+::: {.fragment .nonincremental}
+
+Let **$g[i]$** denote observation (e.g., student) $i$ in group (e.g., school) $g$.
+
+  - e.g., $\mathrm{Hours}_{5[3]}$ the number of hours studied by the $3$rd student in school $5$.
+
+:::
+
+::: {.fragment .nonincremental}
+
+This changes our notation:
+
+:::
+
+  - Response value **$y_i \rightarrow y_{g[i]}$** $\quad \quad \quad$ (grade of student $i$ at school $g$)
+
+  - With one predictor: **$x_i \rightarrow x_{g[i]}$** $\quad \ \ \ $ (hours studied by student $i$ at school $g$)
+
+  - $k$th Predictor value: **$x_{ki} \rightarrow x_{k, g[i]}$** $\quad$ (variable $k$ for student $i$ at school $g$)
+
+
+## Random Intercept Model
+
+Suppose we want to model Grades ($Y$) using Hours studied ($X$)
+
+::: {.fragment .nonincremental}
+
+Most common MLM is the **Random Intercepts (RI)** model:
+$$\begin{aligned}
+  y_{g[i]} &= \beta_0 + \beta_1 x_{g[i]} + \underbrace{(\gamma_g + \eta_{g[i]})}_{= \ \epsilon_{g[i]}}\\
+  \gamma_g &\sim N(0, \sigma_\gamma^2)\\
+  \eta_{g[i]} &\sim N(0, \sigma_\eta^2)
+\end{aligned}$$
+
+:::
+
+::: {.fragment .nonincremental}
+
+Our parameters are:
+
+:::
+
+- **$\beta_0$:** the **overall** intercept for the model
+
+- **$\gamma_g$:** the **group-specific deviations** from the overall intercept in $\beta_0$
+
+- **$\beta_1$:** the slope on $X$
+
+- **$\sigma_\gamma^2$** and **$\sigma_\eta^2$:** variance terms
+
+
+## Visualizing Random Intercept Model
+
+```{r}
+#| out-width: "85%"
+#| fig-asp: 0.5
+#| echo: false
+set.seed(1)
+n <- 100
+School = rep(1:4,each=n/4)
+Hours = runif(n,min=0,max=20)
+beta0 <- 70
+beta1 <- 1
+epsilon <- rnorm(n,0,2)
+gamma <- rnorm(4,mean=0,sd=5)
+Grade <- beta0 + gamma[School]+beta1*Hours+epsilon
+Grade[Grade>100] <- 100
+data_mod <- data.frame(Grade=Grade,Hours=Hours,School=School)
+ri_model <- lmer(Grade~ Hours + (1|School),data_mod)
+School = rep(c("A","B","C","D"),each=n/4)
+ggplot(data.frame(Grade=Grade,Hours=Hours,School=School),aes(x=Hours,y=Grade,color=School,group=School))+
+  geom_point()+theme_bw(base_size=20)+
+  geom_abline(slope=coefficients(ri_model)$School[,2],intercept=coefficients(ri_model)$School[,1],
+              color=c("red","darkgreen","skyblue","purple"),size=1.5)+
+  scale_y_continuous(limits=c(65,96))
+# ggplot(data.frame(Grade=Grade,Hours=Hours,School=School),aes(x=Hours,y=Grade,color=School,group=School))+
+#   geom_point()+theme_bw(base_size=20)+
+#   geom_parallel_slopes(se=F)+
+#   scale_y_continuous(limits=c(65,96))
+```
+
+**Appears** similar to previous "fixed effects" models...but now we're **accounting for dependence!**
+
+## Random Slopes Model
+
+::: {.fragment .nonincremental}
+
+Another common MLM is the **Random Slopes (RS)** model:
+$$\begin{aligned}
+  y_{g[i]} &= \beta_0 + \gamma^{(0)}_g + (\beta_1+\gamma^{(1)}_g) x_{g[i]} + \eta_{g[i]}\\
+  \gamma^{(0)}_g &\sim N(0, \sigma_{0\gamma}^2)\\
+  \gamma^{(1)}_g &\sim N(0, \sigma_{1\gamma}^2)\\
+  \eta_{g[i]} &\sim N(0, \sigma_\eta^2)
+\end{aligned}$$
+
+:::
+
+
+- **$\beta_0$:** the *overall* intercept
+
+- **$\gamma^{(0)}_g$:** the *group-specific deviations* from the overall intercept in $\beta_0$
+
+- **$\beta_1$:** the *overall* slope on $X$
+
+- **$\gamma^{(1)}_g$:** the *group-specific deviations* from the overall slope in $\beta_1$
+
+- **$\sigma_{0\gamma}^2$**, **$\sigma_{1\gamma}^2$**, and **$\sigma_\eta^2$:** variance terms
+
+
+## Visualizing Random Slopes Model
+
+```{r}
+#| out-width: "85%"
+#| fig-asp: 0.5
+#| echo: false
+set.seed(1)
+n <- 100
+School = rep(1:4,each=n/4)
+Hours = runif(n,min=0,max=20)
+beta0 <- 70
+beta1 <- 1
+epsilon <- rnorm(n,0,2)
+gamma0 <- rnorm(4,mean=0,sd=5)
+gamma1 <- rnorm(4,mean=0,sd=.3)
+Grade <- beta0 + gamma0[School] + (beta1+gamma1[School])*Hours+epsilon
+Grade[Grade>100] <- 100
+data_mod <- data.frame(Grade=Grade,Hours=Hours,School=School)
+ri_model <- lmer(Grade~ (Hours|School) + 1 ,data_mod)
+School = rep(c("A","B","C","D"),each=n/4)
+ggplot(data.frame(Grade=Grade,Hours=Hours,School=School),aes(x=Hours,y=Grade,color=School,group=School))+
+  geom_point()+theme_bw(base_size=20)+
+  geom_abline(slope=coefficients(ri_model)$School[,1],intercept=coefficients(ri_model)$School[,2],
+              color=c("red","darkgreen","skyblue","purple"),size=1.5)+
+  scale_y_continuous(limits=c(65,96))
+# ggplot(data.frame(Grade=Grade,Hours=Hours,School=School),aes(x=Hours,y=Grade,color=School,group=School))+
+#   geom_point()+theme_bw(base_size=20)+
+#   geom_parallel_slopes(se=F)+
+#   scale_y_continuous(limits=c(65,96))
+```
+
+**Appears** similar to previous "interaction" (fixed effects) models...but now we're **accounting for dependence!**
+
+## Benefits of Multilevel Models
+
+::: {.nonincremental}
+
+1. **Explicitly account for dependence among correlated observations**
+
+  - Vary intercepts by group ("random intercepts")
+
+  - Vary intercepts and slopes by group ("random slopes")
+
+:::
+
+::: {.fragment .nonincremental}
+
+2. **Similar looking models to linear regression with categorical variables**
+
+  - Can make similar kinds of interpretations
+
+:::
+
+::: {.fragment .nonincremental}
+
+3. **Under the hood, error estimates are more accurate $\implies$ accurate inferences!**
+
+  - If we don't account for correlation, confidence intervals, p-values would be wrong!
+
+  - We can rely on inferences provided by `R`
+
+:::
+
+# Group Work Activity
+
+## Activity
+
+Consider the Random Intercepts Model:
+$$\begin{aligned}
+  \text{Grade}_{g[i]} &= \beta_0 + \beta_1 \text{Hours}_{g[i]} +  \gamma_g + \eta_{g[i]}\\
+  \gamma_g &\sim N(0, \sigma_\gamma^2)\\
+  \eta_{g[i]} &\sim N(0, \sigma_\eta^2)
+\end{aligned}$$
+
+::: {.nonincremental}
+
+1. What does $\beta_0$ represent? $\beta_1$? Interpret each in a sentence, **in context**.
+
+2. Suppose I told you $\beta_0=70$, $\beta_1=1$, and $\gamma_A = 10$. Make a prediction of the grade for a student at School A who studied $X=15$ hours.
+
+3. Suppose you wanted to make a prediction for a student at a *new* school that's **not in your dataset** (i.e., school Z), who studied $X=15$ hours. What would you do?
+
+4. Could you **ever** accurately model grades across schools using "fixed effects"? Compare and contrast "fixed effects" and "random intercepts".
+
+:::
+
+## Activity (Key)
+
+::: {.nonincremental}
+
+1. **What does $\beta_0$ represent? $\beta_1$? Interpret each in a sentence, in context.**
+
+$\beta_0$ is the expected grade for a student who studies 0 hours, on average. For every one additional hour of studying, we expect grade to increase by $\beta_1$, on average.
+
+2. **Suppose I told you $\beta_0=70$, $\beta_1=1$, and $\gamma_A = 10$. Make a prediction of the grade for a student at School A who studied $X=15$ hours.**
+
+$$\beta_0 + \beta_1(15)+\gamma_A = 70 + 1(15)+10 = 95$$
+
+:::
+
+## Activity (Key)
+
+::: {.nonincremental}
+
+3. **Suppose you wanted to make a prediction for a student at a *new* school that's not in your dataset (i.e., school Z), who studied $X=15$ hours. What would you do?**
+
+I don't know $\gamma_Z$, so I'll just assume it's an "average" school, i.e., $\gamma_Z\approx0$. Thus,
+$$\beta_0 + \beta_1(15)+\gamma_Z = 70 + 1(15)+0 = 85$$
+
+4. **Could you ever accurately model grades across schools using "fixed effects"? Compare and contrast "fixed effects" and "random intercepts".**
+
+Fixed effects could be accurate only if students within schools were independent. That's unrealistic, since students are social beings who know/work with each other!
+
+Fixed effects and random effects both can model differences across group. But only random effects allows for correlation *within* groups.
+
+:::
+
+## Later this week...
+
+::: {.nonincremental}
+
+- Project peer review day on Weds
+- Implement Multilevel Models in `R` on Fri
+
+:::
+

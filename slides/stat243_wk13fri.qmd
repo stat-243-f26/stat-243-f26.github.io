@@ -1,0 +1,383 @@
+---
+pagetitle: "Multilevel Models in R"
+editor: source
+format:
+  revealjs:
+    html-math-method: mathjax
+    chalkboard: true
+    incremental: true
+    theme: [default, custom.scss]
+    height: 900
+    width: 1600
+    slide-number: c
+    auto-stretch: false
+    callout-appearance: simple
+    pdf-max-pages-per-slide: 2
+    menu:
+      side: right
+      numbers: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+#| warning: false
+#| message: false
+
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.retina = 3, fig.align = 'center')
+library(knitr)
+library(tidyverse)
+library(palmerpenguins)
+library(cowplot)
+library(moderndive)
+library(ggthemes)
+library(ISLR)
+library(rsample)
+library(ggforce)
+library(lme4)
+theme_set(theme_get() + theme(text = element_text(size = 20))) 
+```
+
+::::: columns
+::: {.column .center width="55%"}
+![](img/tidymodels.png){width="90%"}
+:::
+
+::: {.column .center width="45%"}
+<br>
+
+[Multilevel Models in R]{.custom-title}
+
+<br> <br> <br> <br> <br>
+
+[Grayson White]{.custom-subtitle}
+
+[Stat 243 <br> Fall 2026, Week 13]{.custom-subtitle}
+:::
+:::::
+
+------------------------------------------------------------------------
+
+
+## Goals for today (and this week)
+
+:::: {.columns}
+
+::: {.column width='50%'}
+
+::: {.nonincremental .fragment}
+
+**Today:**
+
+- Linear mixed models in `R`.
+
+:::
+
+:::
+
+::: {.column width='50%'}
+
+::: {.nonincremental .fragment}
+
+
+**Later this week:**
+
+-   **Friday**: Quiz on Lab 9 and final exam info.
+
+
+<br>
+
+
+**Next week:** 
+
+-   Final project presentations
+
+
+:::
+
+:::
+
+::::
+
+
+# Implementation in `R`
+
+## Grades within Schools
+
+Let's simulate data according to a true "random intercepts" model:
+
+::: {.nonincremental}
+
+  - 50 schools (groups), 10 students per school (observations)
+
+  - Intercept varies by school (random intercepts)
+
+  - Relationship between hours studied ($X$) and grade ($Y$) same across schools
+
+:::
+
+::: {.fragment .nonincremental}
+
+The true data will take the form:
+$$\begin{aligned}
+  Grade_{g[i]} &= (\beta_0 + \gamma_g) + \beta_1 Hours_{g[i]} + \eta_{g[i]}\\
+  \gamma_g &\sim N(0, \sigma_\gamma^2)\\
+  \eta_{g[i]} &\sim N(0, \sigma_\eta^2)
+\end{aligned}$$
+with $\beta_0=70$, $\beta_1=1$
+
+```{r}
+#| echo: false
+set.seed(1)
+group = rep(paste0("School",1:50),each=10)
+gamma <- rep(rnorm(50,mean=0,sd=5),each=10)
+hours <- runif(50*10,min=0,max=20)
+grade <- 70 + gamma + 1*hours + rnorm(50*10,mean=0,sd=1)
+school_data <- data.frame(school = group,hours=hours,grade=grade)
+```
+
+:::
+
+## `lmer` function: Random Intercepts
+
+We will use the `lmer` function in the `lmerTest` package to fit MLMs.
+
+```{r}
+#| eval: false
+library(lmerTest)
+lmer(grade ~ hours + (1|school), data = school_data)
+```
+
+`lmer` is very similar to `lm`:
+
+::: {.nonincremental}
+
+  - Include a model formula (e.g., `y ~ x`) and data.
+
+  - (Fixed effect) intercept is automatically included.
+
+  - `(1|school)` adds in **random intercepts** *by school*
+
+  - `hours` on its own adds the *fixed effect* for `hours` (i.e., not varying by school)
+
+:::
+
+## `lmer` function: Random Slopes
+
+Suppose I wanted to add **random slopes**, i.e., slopes varying by `school`
+
+```{r}
+#| eval: false
+library(lmerTest)
+lmer(grade ~ hours + (hours|school), data = school_data)
+```
+
+::: {.nonincremental}
+
+  - `(hours | school)` adds in **random slopes and random intercepts** *by school*
+
+  - `hours` still needs to be included **on its own**, otherwise there's no "overall" slope term, $\beta_1$
+
+:::
+
+## Examining `lmer` output
+
+```{r}
+#| eval: false
+#| echo: true
+model_ri <- lmer(grade ~ hours + (1|school), data = school_data)
+summary(model_ri)
+```
+
+:::: {.columns}
+
+::: {.column width="55%"}
+
+::: {.smaller}
+
+```{r}
+#| eval: true
+#| echo: false
+model_ri <- lmer(grade ~ hours + (1|school), data = school_data)
+summary(model_ri)
+```
+
+:::
+
+:::
+
+::: {.column width="40%"}
+
+::: {.nonincremental}
+
+Displays estimates of variances parameters of "random effects", i.e., group-varying components.
+
+  - Can interpret as "between group variation"
+
+Displays estimates of "fixed effects", i.e., overall intercepts/slopes.
+
+  - p-values just like in regular linear regression: Two-sided test of
+  $$H_0:\beta_j=0\text{  vs.  } H_A: \beta_j\neq0$$
+
+:::
+
+:::
+
+::::
+
+## Examining `lmer` output
+
+We can examine estimated coefficients by group using the `coefficients` function
+
+```{r}
+coefficients(model_ri)$school
+```
+
+## Inference with MLMs
+
+For a more succinct view of p-values, we can use `summary([MODEL NAME])$coef`
+```{r}
+summary(model_ri)$coef
+```
+
+For confidence intervals, we use `confint()`
+```{r}
+confint(model_ri, level = 0.95)
+```
+
+## Plotting Models
+
+Plotting is harder! We start with a standard ggplot of our data
+
+```{r}
+#| output-location: column
+ggplot(school_data, aes(x = hours, y = grade)) + 
+  theme_bw(base_size = 15) +
+  geom_point()
+```
+
+## Plotting Models
+
+Let's add color by school:
+
+```{r}
+#| output-location: column
+ggplot(school_data, aes(x = hours,
+                        y = grade, 
+                        color = school)) + 
+  theme_bw() +
+  geom_point()
+```
+
+## Plotting Models
+
+Oof! Let's remove the legend:
+
+```{r}
+#| output-location: column
+ggplot(school_data, aes(x = hours,
+                        y = grade, 
+                        color = school)) +
+  theme_bw() +
+  geom_point() + theme(legend.position = "none")
+```
+
+## Plotting Models
+
+We could add the "overall" regression line using `geom_abline()`
+
+```{r}
+#| output-location: column
+coefficients <- summary(model_ri)$coef[,"Estimate"]
+ggplot(school_data, aes(x = hours,
+                        y = grade,
+                        color = school)) + 
+  theme_bw() +
+  geom_point() + 
+  theme(legend.position = "none") +
+  geom_abline(intercept = coefficients[1],
+              slope = coefficients[2])
+```
+
+## Plotting Models
+
+Or, school-specific regression lines
+
+```{r}
+#| output-location: column
+ggplot(school_data, aes(x = hours,
+                        y = grade,
+                        color = school)) +
+  theme_bw() +
+  geom_point() + 
+  theme(legend.position = "none") +
+  geom_abline(
+    intercept = coefficients(model_ri)$school[, 1],
+    slope = coefficients(model_ri)$school[, 2]
+  )
+```
+
+## Plotting Models
+
+Change order of layer functions; make lines semi-transparent (e.g., `alpha=0.3`)
+
+```{r}
+#| output-location: column
+ggplot(school_data, aes(x = hours, y = grade, color = school)) + 
+  theme_bw() +
+  geom_abline(
+    intercept = coefficients(model_ri)$school[, 1],
+    slope = coefficients(model_ri)$school[, 2],
+    alpha = 0.3
+  ) +
+  geom_point() + 
+  theme(legend.position = "none")
+```
+
+
+## Now... 
+
+![](img/fork.jpg){fig-align='center' width='80%'}
+
+
+## Fork
+
+
+:::: {.columns}
+
+::: {.column .center}
+
+If you weren't able to make it to class on Wednesday before the break...
+
+Please take a few moments to fill out the course evaluations on Moodle.
+
+![](img/course-evals.png){fig-align='center'}
+
+:::
+
+::: {.column .center .fragment .nonincremental}
+
+Otherwise, take some time to... 
+
+
+- Meet with your project group members, or 
+- catch up on other work, enjoy the outdoors, relax, etc...
+
+:::
+
+::::
+
+
+
+## Next week
+
+::: {.nonincremental}
+
+- Project presentations!
+
+:::
+

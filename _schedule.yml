@@ -296,21 +296,21 @@ scheduled-docs:
       #   - 'Some text'
     - week: 13
       days:
-        - topic: "Linear Mixed Models I"
+        - topic: "Multilevel Models"
           display-date: Monday, Nov 30
           date: 11/30/26
           docs:
             - type: Slides
               href: slides/stat243_wk13mon.qmd
-        - topic: "Linear Mixed Models II"
+        - topic: "Peer review day"
           display-date: Wednesday, Dec 2
           date: 12/2/26
-          docs:
-            - type: Slides
-              href: slides/stat243_wk13wed.qmd
-        - topic: "Project Work / Final Exam Review Day"
+        - topic: "Quiz on Lab 9, and short lecture on multilevel models in R"
           display-date: Friday, Dec 4
           date: 12/4/26
+          docs:
+            - type: Slides
+              href: slides/stat243_wk13fri.qmd
       # resources:
       #   - 'Some text'
     - week: 14
