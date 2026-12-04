@@ -1,0 +1,17 @@
+{
+  "hash": "3d8e3c0bd5a2e1ec8b782aa48ecdb68f",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Stat 243: Quiz 6\"\nformat: pdf\neditor: source\n---\n\n\n## Instructions\n\nQuizzes are your opportunity to demonstrate individual knowledge of the content covered in the class. \n\n- This quiz is closed-everything: closed-note, closed-book, closed-R, closed-calculator, closed-internet, closed-resources, etc. \n\n- Please make sure to write legibly. \n\n- You have 20 minutes to complete this quiz. \n\n**The Honor Principle must guide your work on this quiz.**\n\n\\vspace{2em}\n\n\nWrite your name on the line below to acknowledge that you will only engage in proper academic conduct on this quiz.\n\n\\vspace{2em}\n\n\n\n---\n\n\n\\newpage\n\n## Problem 1\n\nConsider the following regression tree based on the `mtcars` dataset:\n\n\n::: {.cell layout-align=\"center\"}\n::: {.cell-output-display}\n![](quiz06_files/figure-pdf/unnamed-chunk-1-1.pdf){fig-align='center' width=90%}\n:::\n:::\n\n\n\n\\vspace{1em}\n\na.  On the plot below, divide the predictor space into the groups that correspond to the regression tree. Label each region with its corresponding prediction.\n\n\n\n::: {.cell layout-align=\"center\"}\n::: {.cell-output-display}\n![](quiz06_files/figure-pdf/unnamed-chunk-2-1.pdf){fig-align='center' width=90%}\n:::\n:::\n\n\n\n\\newpage\n\nb.  If you were to build a multiple linear regression model that predicts `mpg` with `wt` and `hp`, what would you expect the *signs* of the slopes on `wt` and `hp` to be?\n  \n\\vspace{5em}\n\n## Problem 2\n\na.  Describe the relationship between *sensitivity* and *specificity* in classification.\n\n\\vspace{5em}\n\n\nb.  Give an example of a classification problem where we might prefer to have very low *sensitivity*. \n\n\\vspace{5em}\n\n\nc.  Below is a ROC curve. Indicate (by drawing a point) where on this curve you would expect to have the highest *accuracy* from a classification technique. What are the (approximate) values for the sensitivity and specificity of this method? \n\n\n\n::: {.cell layout-align=\"center\"}\n::: {.cell-output-display}\n![](roc.png){fig-align='center' width=90%}\n:::\n:::\n\n\n\n\n## Problem 3\n\n\nBagging, random forest, and boosting are each tree-based *ensemble* methods you learned about in class.\n\n\na.  Define what an ensemble method is. \n\n\n\nb.  How do ensemble methods relate to the bias-variance trade-off when compared with non-ensemble methods? For instance, compare the bias and variance of a single regression tree to an ensemble-based regression tree method. \n\n\nc.  Carefully describe each of the following algorithms: (1) bagging, (2) boosting, and (3) random forest. Importantly, describe these methods so that someone who has learned about classification and regression trees, but has not heard of these these methods before, can clearly understand the methods and could implement them if they needed to (assuming they have the programming chops, of course) \n\n\n\n\n\n\n\n",
+    "supporting": [
+      "quiz06_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": null,
+    "postProcess": false
+  }
+}
