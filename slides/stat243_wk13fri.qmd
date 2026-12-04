@@ -84,17 +84,13 @@ theme_set(theme_get() + theme(text = element_text(size = 20)))
 ::: {.nonincremental .fragment}
 
 
-**Later this week:**
 
--   **Friday**: Quiz on Lab 9 and final exam info.
-
-
-<br>
 
 
 **Next week:** 
 
--   Final project presentations
+-   Final exam info (Monday)
+-   Final project presentations (Monday and Wednesday)
 
 
 :::
@@ -104,7 +100,38 @@ theme_set(theme_get() + theme(text = element_text(size = 20)))
 ::::
 
 
-# Implementation in `R`
+# First: Final Presentation Order
+
+
+## Final Presentation Order
+
+
+```{r}
+#| eval: false
+set.seed(243)
+group_num <- 1:5
+ord <- sample(group_num, size = 5)
+ord
+```
+
+## Final Presentation Order
+
+
+```{r}
+set.seed(243)
+group_num <- 1:5
+ord <- sample(group_num, size = 5)
+ord
+```
+
+
+- Groups 4 and 3 will present on Monday, and
+- Groups 2, 5, and 1 will present on Wednesday. 
+
+
+
+
+# Implementation of MLMs in `R`
 
 ## Grades within Schools
 

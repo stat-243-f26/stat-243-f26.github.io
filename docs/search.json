@@ -74,7 +74,21 @@
     "href": "slides/stat243_wk13fri.html#goals-for-today-and-this-week",
     "title": "Stat 243",
     "section": "Goals for today (and this week)",
-    "text": "Goals for today (and this week)\n\n\n\nToday:\n\nLinear mixed models in R.\n\n\n\n\nLater this week:\n\nFriday: Quiz on Lab 9 and final exam info.\n\n\nNext week:\n\nFinal project presentations"
+    "text": "Goals for today (and this week)\n\n\n\nToday:\n\nLinear mixed models in R.\n\n\n\n\nNext week:\n\nFinal exam info (Monday)\nFinal project presentations (Monday and Wednesday)"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#final-presentation-order",
+    "href": "slides/stat243_wk13fri.html#final-presentation-order",
+    "title": "Stat 243",
+    "section": "Final Presentation Order",
+    "text": "Final Presentation Order\n\nset.seed(243)\ngroup_num &lt;- 1:5\nord &lt;- sample(group_num, size = 5)\nord"
+  },
+  {
+    "objectID": "slides/stat243_wk13fri.html#final-presentation-order-1",
+    "href": "slides/stat243_wk13fri.html#final-presentation-order-1",
+    "title": "Stat 243",
+    "section": "Final Presentation Order",
+    "text": "Final Presentation Order\n\nset.seed(243)\ngroup_num &lt;- 1:5\nord &lt;- sample(group_num, size = 5)\nord\n\n[1] 4 3 2 5 1\n\n\n\nGroups 4 and 3 will present on Monday, and\nGroups 2, 5, and 1 will present on Wednesday."
   },
   {
     "objectID": "slides/stat243_wk13fri.html#grades-within-schools",

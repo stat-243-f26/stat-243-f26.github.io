@@ -225,21 +225,47 @@
 </div>
 </div><div class="column" style="width:50%;">
 <div class="fragment">
-<p><strong>Later this week:</strong></p>
-<ul>
-<li><strong>Friday</strong>: Quiz on Lab 9 and final exam info.</li>
-</ul>
-<p><br></p>
 <p><strong>Next week:</strong></p>
 <ul>
-<li>Final project presentations</li>
+<li>Final exam info (Monday)</li>
+<li>Final project presentations (Monday and Wednesday)</li>
 </ul>
 </div>
 </div></div>
 </section>
 <section>
-<section id="implementation-in-r" class="title-slide slide level1 center">
-<h1>Implementation in <code>R</code></h1>
+<section id="first-final-presentation-order" class="title-slide slide level1 center">
+<h1>First: Final Presentation Order</h1>
+
+</section>
+<section id="final-presentation-order" class="slide level2">
+<h2>Final Presentation Order</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">243</span>)</span>
+<span id="cb1-2"><a aria-label="2"></a>group_num <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span></span>
+<span id="cb1-3"><a aria-label="3"></a>ord <span class="ot">&lt;-</span> <span class="fu">sample</span>(group_num, <span class="at">size =</span> <span class="dv">5</span>)</span>
+<span id="cb1-4"><a aria-label="4"></a>ord</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="final-presentation-order-1" class="slide level2">
+<h2>Final Presentation Order</h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">243</span>)</span>
+<span id="cb2-2"><a aria-label="2"></a>group_num <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span></span>
+<span id="cb2-3"><a aria-label="3"></a>ord <span class="ot">&lt;-</span> <span class="fu">sample</span>(group_num, <span class="at">size =</span> <span class="dv">5</span>)</span>
+<span id="cb2-4"><a aria-label="4"></a>ord</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4 3 2 5 1</code></pre>
+</div>
+</div>
+<ul>
+<li class="fragment">Groups 4 and 3 will present on Monday, and</li>
+<li class="fragment">Groups 2, 5, and 1 will present on Wednesday.</li>
+</ul>
+</section></section>
+<section>
+<section id="implementation-of-mlms-in-r" class="title-slide slide level1 center">
+<h1>Implementation of MLMs in <code>R</code></h1>
 
 </section>
 <section id="grades-within-schools" class="slide level2">
@@ -262,8 +288,8 @@
 <h2><code>lmer</code> function: Random Intercepts</h2>
 <p>We will use the <code>lmer</code> function in the <code>lmerTest</code> package to fit MLMs.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">library</span>(lmerTest)</span>
-<span id="cb1-2"><a aria-label="2"></a><span class="fu">lmer</span>(grade <span class="sc">~</span> hours <span class="sc">+</span> (<span class="dv">1</span><span class="sc">|</span>school), <span class="at">data =</span> school_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a><span class="fu">library</span>(lmerTest)</span>
+<span id="cb4-2"><a aria-label="2"></a><span class="fu">lmer</span>(grade <span class="sc">~</span> hours <span class="sc">+</span> (<span class="dv">1</span><span class="sc">|</span>school), <span class="at">data =</span> school_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>lmer</code> is very similar to <code>lm</code>:</p>
 <ul>
@@ -277,8 +303,8 @@
 <h2><code>lmer</code> function: Random Slopes</h2>
 <p>Suppose I wanted to add <strong>random slopes</strong>, i.e., slopes varying by <code>school</code></p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-label="1"></a><span class="fu">library</span>(lmerTest)</span>
-<span id="cb2-2"><a aria-label="2"></a><span class="fu">lmer</span>(grade <span class="sc">~</span> hours <span class="sc">+</span> (hours<span class="sc">|</span>school), <span class="at">data =</span> school_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a><span class="fu">library</span>(lmerTest)</span>
+<span id="cb5-2"><a aria-label="2"></a><span class="fu">lmer</span>(grade <span class="sc">~</span> hours <span class="sc">+</span> (hours<span class="sc">|</span>school), <span class="at">data =</span> school_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li><p><code>(hours | school)</code> adds in <strong>random slopes and random intercepts</strong> <em>by school</em></p></li>
@@ -288,8 +314,8 @@
 <section id="examining-lmer-output" class="slide level2">
 <h2>Examining <code>lmer</code> output</h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a>model_ri <span class="ot">&lt;-</span> <span class="fu">lmer</span>(grade <span class="sc">~</span> hours <span class="sc">+</span> (<span class="dv">1</span><span class="sc">|</span>school), <span class="at">data =</span> school_data)</span>
-<span id="cb3-2"><a aria-label="2"></a><span class="fu">summary</span>(model_ri)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-label="1"></a>model_ri <span class="ot">&lt;-</span> <span class="fu">lmer</span>(grade <span class="sc">~</span> hours <span class="sc">+</span> (<span class="dv">1</span><span class="sc">|</span>school), <span class="at">data =</span> school_data)</span>
+<span id="cb6-2"><a aria-label="2"></a><span class="fu">summary</span>(model_ri)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="columns">
 <div class="column" style="width:55%;">
@@ -338,7 +364,7 @@ hours -0.152</code></pre>
 <h2>Examining <code>lmer</code> output</h2>
 <p>We can examine estimated coefficients by group using the <code>coefficients</code> function</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a><span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-label="1"></a><span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         (Intercept)    hours
 School1     67.30016 1.004184
@@ -398,7 +424,7 @@ School9     72.58575 1.004184</code></pre>
 <h2>Inference with MLMs</h2>
 <p>For a more succinct view of p-values, we can use <code>summary([MODEL NAME])$coef</code></p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a><span class="fu">summary</span>(model_ri)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-label="1"></a><span class="fu">summary</span>(model_ri)<span class="sc">$</span>coef</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             Estimate  Std. Error  t value
 (Intercept) 70.414226 0.594542055 118.4344
@@ -407,7 +433,7 @@ hours        1.004184 0.009047892 110.9854</code></pre>
 </div>
 <p>For confidence intervals, we use <code>confint()</code></p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a><span class="fu">confint</span>(model_ri, <span class="at">level =</span> <span class="fl">0.95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-label="1"></a><span class="fu">confint</span>(model_ri, <span class="at">level =</span> <span class="fl">0.95</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                 2.5 %    97.5 %
 .sig01       3.4049688  5.061517
@@ -422,49 +448,9 @@ hours        0.9864332  1.021936</code></pre>
 <p>Plotting is harder! We start with a standard ggplot of our data</p>
 <div class="cell columns column-output-location" data-layout-align="center">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours, <span class="at">y =</span> grade)) <span class="sc">+</span> </span>
-<span id="cb11-2"><a aria-label="2"></a>  <span class="fu">theme_bw</span>(<span class="at">base_size =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
-<span id="cb11-3"><a aria-label="3"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="stat243_wk13fri_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
-</figure>
-</div>
-</div>
-</div></div>
-</section>
-<section id="plotting-models-1" class="slide level2">
-<h2>Plotting Models</h2>
-<p>Let’s add color by school:</p>
-<div class="cell columns column-output-location" data-layout-align="center">
-<div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
-<span id="cb12-2"><a aria-label="2"></a>                        <span class="at">y =</span> grade, </span>
-<span id="cb12-3"><a aria-label="3"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span> </span>
-<span id="cb12-4"><a aria-label="4"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb12-5"><a aria-label="5"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="stat243_wk13fri_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
-</figure>
-</div>
-</div>
-</div></div>
-</section>
-<section id="plotting-models-2" class="slide level2">
-<h2>Plotting Models</h2>
-<p>Oof! Let’s remove the legend:</p>
-<div class="cell columns column-output-location" data-layout-align="center">
-<div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
-<span id="cb13-2"><a aria-label="2"></a>                        <span class="at">y =</span> grade, </span>
-<span id="cb13-3"><a aria-label="3"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span></span>
-<span id="cb13-4"><a aria-label="4"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb13-5"><a aria-label="5"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours, <span class="at">y =</span> grade)) <span class="sc">+</span> </span>
+<span id="cb14-2"><a aria-label="2"></a>  <span class="fu">theme_bw</span>(<span class="at">base_size =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb14-3"><a aria-label="3"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -475,20 +461,16 @@ hours        0.9864332  1.021936</code></pre>
 </div>
 </div></div>
 </section>
-<section id="plotting-models-3" class="slide level2">
+<section id="plotting-models-1" class="slide level2">
 <h2>Plotting Models</h2>
-<p>We could add the “overall” regression line using <code>geom_abline()</code></p>
+<p>Let’s add color by school:</p>
 <div class="cell columns column-output-location" data-layout-align="center">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-label="1"></a>coefficients <span class="ot">&lt;-</span> <span class="fu">summary</span>(model_ri)<span class="sc">$</span>coef[,<span class="st">"Estimate"</span>]</span>
-<span id="cb14-2"><a aria-label="2"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
-<span id="cb14-3"><a aria-label="3"></a>                        <span class="at">y =</span> grade,</span>
-<span id="cb14-4"><a aria-label="4"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span> </span>
-<span id="cb14-5"><a aria-label="5"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb14-6"><a aria-label="6"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
-<span id="cb14-7"><a aria-label="7"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb14-8"><a aria-label="8"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefficients[<span class="dv">1</span>],</span>
-<span id="cb14-9"><a aria-label="9"></a>              <span class="at">slope =</span> coefficients[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
+<span id="cb15-2"><a aria-label="2"></a>                        <span class="at">y =</span> grade, </span>
+<span id="cb15-3"><a aria-label="3"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span> </span>
+<span id="cb15-4"><a aria-label="4"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb15-5"><a aria-label="5"></a>  <span class="fu">geom_point</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -499,21 +481,16 @@ hours        0.9864332  1.021936</code></pre>
 </div>
 </div></div>
 </section>
-<section id="plotting-models-4" class="slide level2">
+<section id="plotting-models-2" class="slide level2">
 <h2>Plotting Models</h2>
-<p>Or, school-specific regression lines</p>
+<p>Oof! Let’s remove the legend:</p>
 <div class="cell columns column-output-location" data-layout-align="center">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
-<span id="cb15-2"><a aria-label="2"></a>                        <span class="at">y =</span> grade,</span>
-<span id="cb15-3"><a aria-label="3"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span></span>
-<span id="cb15-4"><a aria-label="4"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb15-5"><a aria-label="5"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
-<span id="cb15-6"><a aria-label="6"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb15-7"><a aria-label="7"></a>  <span class="fu">geom_abline</span>(</span>
-<span id="cb15-8"><a aria-label="8"></a>    <span class="at">intercept =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">1</span>],</span>
-<span id="cb15-9"><a aria-label="9"></a>    <span class="at">slope =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">2</span>]</span>
-<span id="cb15-10"><a aria-label="10"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
+<span id="cb16-2"><a aria-label="2"></a>                        <span class="at">y =</span> grade, </span>
+<span id="cb16-3"><a aria-label="3"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span></span>
+<span id="cb16-4"><a aria-label="4"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb16-5"><a aria-label="5"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -524,25 +501,74 @@ hours        0.9864332  1.021936</code></pre>
 </div>
 </div></div>
 </section>
-<section id="plotting-models-5" class="slide level2">
+<section id="plotting-models-3" class="slide level2">
 <h2>Plotting Models</h2>
-<p>Change order of layer functions; make lines semi-transparent (e.g., <code>alpha=0.3</code>)</p>
+<p>We could add the “overall” regression line using <code>geom_abline()</code></p>
 <div class="cell columns column-output-location" data-layout-align="center">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours, <span class="at">y =</span> grade, <span class="at">color =</span> school)) <span class="sc">+</span> </span>
-<span id="cb16-2"><a aria-label="2"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb16-3"><a aria-label="3"></a>  <span class="fu">geom_abline</span>(</span>
-<span id="cb16-4"><a aria-label="4"></a>    <span class="at">intercept =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">1</span>],</span>
-<span id="cb16-5"><a aria-label="5"></a>    <span class="at">slope =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">2</span>],</span>
-<span id="cb16-6"><a aria-label="6"></a>    <span class="at">alpha =</span> <span class="fl">0.3</span></span>
-<span id="cb16-7"><a aria-label="7"></a>  ) <span class="sc">+</span></span>
-<span id="cb16-8"><a aria-label="8"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
-<span id="cb16-9"><a aria-label="9"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-label="1"></a>coefficients <span class="ot">&lt;-</span> <span class="fu">summary</span>(model_ri)<span class="sc">$</span>coef[,<span class="st">"Estimate"</span>]</span>
+<span id="cb17-2"><a aria-label="2"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
+<span id="cb17-3"><a aria-label="3"></a>                        <span class="at">y =</span> grade,</span>
+<span id="cb17-4"><a aria-label="4"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span> </span>
+<span id="cb17-5"><a aria-label="5"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb17-6"><a aria-label="6"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb17-7"><a aria-label="7"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb17-8"><a aria-label="8"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> coefficients[<span class="dv">1</span>],</span>
+<span id="cb17-9"><a aria-label="9"></a>              <span class="at">slope =</span> coefficients[<span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img data-src="stat243_wk13fri_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
+</figure>
+</div>
+</div>
+</div></div>
+</section>
+<section id="plotting-models-4" class="slide level2">
+<h2>Plotting Models</h2>
+<p>Or, school-specific regression lines</p>
+<div class="cell columns column-output-location" data-layout-align="center">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours,</span>
+<span id="cb18-2"><a aria-label="2"></a>                        <span class="at">y =</span> grade,</span>
+<span id="cb18-3"><a aria-label="3"></a>                        <span class="at">color =</span> school)) <span class="sc">+</span></span>
+<span id="cb18-4"><a aria-label="4"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb18-5"><a aria-label="5"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb18-6"><a aria-label="6"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb18-7"><a aria-label="7"></a>  <span class="fu">geom_abline</span>(</span>
+<span id="cb18-8"><a aria-label="8"></a>    <span class="at">intercept =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">1</span>],</span>
+<span id="cb18-9"><a aria-label="9"></a>    <span class="at">slope =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">2</span>]</span>
+<span id="cb18-10"><a aria-label="10"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="stat243_wk13fri_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
+</figure>
+</div>
+</div>
+</div></div>
+</section>
+<section id="plotting-models-5" class="slide level2">
+<h2>Plotting Models</h2>
+<p>Change order of layer functions; make lines semi-transparent (e.g., <code>alpha=0.3</code>)</p>
+<div class="cell columns column-output-location" data-layout-align="center">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a aria-label="1"></a><span class="fu">ggplot</span>(school_data, <span class="fu">aes</span>(<span class="at">x =</span> hours, <span class="at">y =</span> grade, <span class="at">color =</span> school)) <span class="sc">+</span> </span>
+<span id="cb19-2"><a aria-label="2"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb19-3"><a aria-label="3"></a>  <span class="fu">geom_abline</span>(</span>
+<span id="cb19-4"><a aria-label="4"></a>    <span class="at">intercept =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">1</span>],</span>
+<span id="cb19-5"><a aria-label="5"></a>    <span class="at">slope =</span> <span class="fu">coefficients</span>(model_ri)<span class="sc">$</span>school[, <span class="dv">2</span>],</span>
+<span id="cb19-6"><a aria-label="6"></a>    <span class="at">alpha =</span> <span class="fl">0.3</span></span>
+<span id="cb19-7"><a aria-label="7"></a>  ) <span class="sc">+</span></span>
+<span id="cb19-8"><a aria-label="8"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb19-9"><a aria-label="9"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="stat243_wk13fri_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center" width="960"></p>
 </figure>
 </div>
 </div>
