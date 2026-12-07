@@ -1,0 +1,13 @@
+---
+title: "Quizzes"
+editor: source
+---
+
+Below are links to the PDFs of past quizzes taken over the course of the semester to help you study for the final exam. 
+
+- [Quiz 1](quiz01.pdf)
+- [Quiz 2](quiz02.pdf)
+- [Quiz 3](quiz03.pdf)
+- [Quiz 4](quiz04.pdf)
+- [Quiz 5](quiz05.pdf)
+- [Quiz 6](quiz06.pdf)
