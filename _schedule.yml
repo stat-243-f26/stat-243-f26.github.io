@@ -318,9 +318,6 @@ scheduled-docs:
         - topic: "Final Project Presentations"
           display-date: Monday, Dec 7
           date: 12/7/26
-          docs:
-            - type: Slides
-              href: slides/stat243_wk14mon.qmd
         - topic: "Final Project Presentations"
           display-date: Wednesday, Dec 9
           date: 12/9/26
